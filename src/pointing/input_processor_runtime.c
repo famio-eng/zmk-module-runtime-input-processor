@@ -1098,8 +1098,10 @@ static int position_state_changed_listener(const zmk_event_t *eh) {
 
             if (!is_transparent) {
                 LOG_DBG("Temp-layer layer has non-transparent binding at position "
-                        "%d, not deactivating",
+                        "%d, not deactivating, extending timeout",
                         ev->position);
+                k_work_reschedule(&data->temp_layer_deactivation_work,
+                                  K_MSEC(data->temp_layer_deactivation_delay_ms));
                 continue;
             }
         }
@@ -1178,7 +1180,9 @@ static int position_state_changed_listener(const zmk_event_t *eh) {
 
                 if (should_keep) {
                     LOG_DBG("Resolved binding is keep keycode, not deactivating "
-                            "temp-layer layer");
+                            "temp-layer layer, extending timeout");
+                    k_work_reschedule(&data->temp_layer_deactivation_work,
+                                      K_MSEC(data->temp_layer_deactivation_delay_ms));
                     continue;
                 }
             }
